@@ -1,0 +1,49 @@
+﻿@page
+@model WebAIReceiptHealth.Pages.IndexModel
+@{
+    ViewData["Title"] = "Сканер чеков AI";
+}
+
+<div class="container mt-5">
+    @if (Model.CurrentLogin == null)
+    {
+        <form method="post" asp-page-handler="Login">
+            <div class="input-group mb-3">
+                <input type="text" name="login" class="form-control" placeholder="Введите логин" required />
+                <button class="btn btn-primary" type="submit">Войти</button>
+            </div>
+        </form>
+    }
+    else
+    {
+        <h3>Добро пожаловать, @Model.CurrentLogin!</h3>
+        <hr />
+
+        <div class="card p-3 mb-4">
+            <h5>Сфотографировать чек</h5>
+            <form method="post" asp-page-handler="UploadReceipt" enctype="multipart/form-data" class="mt-2">
+                <input type="hidden" name="encryptedLogin" value="@Model.EncryptedLogin" />
+                <input type="file" name="receiptFile" accept="image/*" capture="camera" class="form-control" />
+                <button type="submit" class="btn btn-success mt-2">Обработать чек</button>
+            </form>
+        </div>
+
+        <div class="card p-3 mb-4">
+            <h5>Советы от ИИ</h5>
+            <form method="post" asp-page-handler="GenerateAI">
+                <input type="hidden" name="encryptedLogin" value="@Model.EncryptedLogin" />
+                <button type="submit" class="btn btn-info">Сгенерировать советы</button>
+            </form>
+            @if (!string.IsNullOrEmpty(Model.AiResponse))
+            {
+                <div class="alert alert-light mt-3 border">
+                    @Model.AiResponse
+                </div>
+            }
+        </div>
+
+        <form method="post" asp-page-handler="Logout">
+            <button class="btn btn-danger btn-sm">Выйти</button>
+        </form>
+    }
+</div>
